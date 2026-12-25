@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="Muhammed Ashique, video editor, AI filmmaker and poster designer">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
@@ -40,7 +40,7 @@
 <main id="track">
   <section id="hero" data-ch="Intro">
     <div class="heroTx">
-      <h1><span>Muhammed</span><span>Ashique</span></h1>
+      <h1><span>Muhammed</span><span class="ser">Ashique</span></h1>
       <div class="lower">
         <p class="avail"><i></i>Available for new projects</p>
         <div class="role"><small>I'm a</small><div class="card" id="roleCard"><span class="rings" aria-hidden="true"></span><b id="roleWord">Video editor</b></div></div>
@@ -56,7 +56,7 @@
   <section id="posters" data-ch="Posters"></section>
   <section id="about" data-ch="About">
     <div class="aboutTx">
-      <h2>I cut things people can't stop watching.</h2>
+      <h2>I cut things people <i class="ser">can't stop watching.</i></h2>
       <p>I'm Ashique. I edit short-form video, generate cinematic AI films and design the posters and brand marks that schools and businesses put in front of their audience.</p>
       <ul class="stats" id="stats"></ul>
       <p class="clients">Creatives made for Inline, Emerald International School, Brillianton, Catchyvids, Tarang '26 and Electus '26.</p>
@@ -71,7 +71,8 @@
   </section>
   <section id="contact" data-ch="Contact">
     <div class="contactTx">
-      <h2>Got a project? Send the idea.</h2>
+      <div class="marq" aria-hidden="true"><span>Reels ✦ AI films ✦ Posters ✦ Cinema ✦ Kerala ✦ Reels ✦ AI films ✦ Posters ✦ Cinema ✦ Kerala ✦ </span></div>
+      <h2>Got a project? <i class="ser">Send the idea.</i></h2>
       <p>Tell me what you're making. This opens WhatsApp with your message ready to send.</p>
       <div class="pk" id="pk" role="group" aria-label="Packages"><button type="button" data-p="Starter (1 reel, Rs 1,500)"><b>Starter</b><span>1 reel</span><em>Rs 1,500</em></button><button type="button" data-p="Weekly (3 reels + 2 posters, Rs 4,000)"><b>Weekly</b><span>3 reels + 2 posters</span><em>Rs 4,000</em></button><button type="button" data-p="Monthly (12 reels + 8 posters, Rs 9,000)"><b>Monthly</b><span>12 reels + 8 posters</span><em>Rs 9,000</em></button></div>
       <form id="brief" class="brief" novalidate>
@@ -80,11 +81,13 @@
         <label>About the project<textarea name="b" rows="3" required placeholder="What are you making, and when do you need it?"></textarea></label>
         <button class="btn" type="submit">Send on WhatsApp</button><p class="err" id="briefErr" role="alert"></p>
       </form>
-      <div class="cta"><a class="btn" href="https://wa.me/919947045212" target="_blank" rel="noopener">WhatsApp me</a><a class="btn ghost" href="https://instagram.com/ashique__o" target="_blank" rel="noopener">@ashique__o</a><a class="btn ghost" href="mailto:ashiquemuhammed057@gmail.com">Email</a><button class="btn ghost" id="party" type="button" aria-pressed="false">Make him dance</button></div>
-      <small>© <span id="yr"></span> Muhammed Ashique. Built with Three.js.</small>
+      <div class="cta"><a class="btn" href="https://wa.me/919947045212" target="_blank" rel="noopener">WhatsApp me</a><button class="btn ghost" id="play" type="button">Play Door Runner</button><a class="btn ghost" href="https://instagram.com/ashique__o" target="_blank" rel="noopener">@ashique__o</a><a class="btn ghost" href="mailto:ashiquemuhammed057@gmail.com">Email</a><button class="btn ghost" id="party" type="button" aria-pressed="false">Make him dance</button></div>
+      <small>© <span id="yr"></span> Muhammed Ashique. Built with Three.js. Made in Kerala, powered by too much chai.</small>
     </div>
   </section>
 </main>
+
+<div class="spot" id="spot" aria-hidden="true"></div>
 
 <nav id="tl" aria-label="Chapters">
   <button id="tcode" tabindex="-1" aria-hidden="true">00:00:00:00</button>
