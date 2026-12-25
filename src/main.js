@@ -361,8 +361,8 @@ let deskScreen, deskVid = null, deskTex = null;
   const add = (geo, mat, x, y, z, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx; desk.add(m); return m; };
   add(new THREE.BoxGeometry(3.4, .1, 1.5), dark, 0, 0, 0);
   add(new THREE.BoxGeometry(.1, 1.7, 1.3), dark, -1.55, -.9, 0); add(new THREE.BoxGeometry(.1, 1.7, 1.3), dark, 1.55, -.9, 0);
-  deskParts.push(add(new THREE.BoxGeometry(1.56, 1.2, .07), black, 0, 1.05, -.35));
-  deskScreen = add(new THREE.PlaneGeometry(1.44, 1.08), new THREE.MeshBasicMaterial({ map: loadTex('/media/vid/promo.jpg'), toneMapped: false }), 0, 1.05, -.31);
+  deskParts.push(add(new THREE.BoxGeometry(1.56, .93, .07), black, 0, 1.05, -.35));
+  deskScreen = add(new THREE.PlaneGeometry(1.44, .81), new THREE.MeshBasicMaterial({ map: loadTex('/media/vid/promo.jpg'), toneMapped: false }), 0, 1.05, -.31);
   deskScreen.userData.desk = true;
   deskParts.push(add(new THREE.BoxGeometry(.12, .5, .1), black, 0, .35, -.37), add(new THREE.BoxGeometry(.8, .04, .45), black, 0, .08, -.3));
   add(new THREE.BoxGeometry(1.1, .03, .32), black, 0, .07, .38);
@@ -503,7 +503,7 @@ if (matchMedia('(pointer:fine)').matches) {
   { const sio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); sio.unobserve(e.target); } }), { threshold: .6 }); document.querySelectorAll('.ser').forEach((e) => sio.observe(e)); }   // draws the saffron squiggle under each serif word as it scrolls into view
   // click the name: a few saffron sparkles (the name box ignores pointer events, so test its rectangle)
   addEventListener('click', (e) => { const r = $('h1').getBoundingClientRect(); if (document.body.dataset.s !== 'hero' || matchMedia('(prefers-reduced-motion:reduce)').matches || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return; for (let n = 0; n < 14; n++) { const s = mk('i', { className: 'spark' }), a = n / 14 * 6.283 + Math.random() * .4, d = 50 + Math.random() * 60; s.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px`; document.body.append(s); setTimeout(() => s.remove(), 900); } });
-  $('#play').addEventListener('click', () => import('./game.js').then((m) => m.openGame()));   // game code loads only when someone clicks
+  [$('#play'), $('#gpill')].forEach((b) => b.addEventListener('click', () => import('./game.js').then((m) => m.openGame())));   // game code loads only when someone clicks
   const cord = $('#cord'); let cy = null, cdy = 0;   // drag the cord down to flip the grade (a tap works too)
   const flip = () => { const light = document.documentElement.classList.toggle('light'); cord.setAttribute('aria-pressed', light); sfx('click'); cord.classList.remove('snap'); void cord.offsetWidth; cord.classList.add('snap'); };
   cord.addEventListener('pointerdown', (e) => { cy = e.clientY; cdy = 0; cord.setPointerCapture(e.pointerId); cord.classList.remove('snap'); cord.style.transition = 'none'; });
@@ -538,10 +538,12 @@ document.fonts.ready.then(fitName);
 
 /* the song: official video in YouTube's own player (no audio file is hosted). Desktop: it plays on the 3D TV at Contact, muted at first
    (browsers require that for autoplay), with YouTube's controls to pause or unmute. Phones: the button opens a small player. Spider-Man dances while it plays. */
-const YT = 'https://www.youtube-nocookie.com', YT_SRC = YT + '/embed/dQw4w9WgXcQ?rel=0&playsinline=1&enablejsapi=1&controls=1&modestbranding=1&start=85&cc_load_policy=1&cc_lang_pref=en&hl=en&origin=' + encodeURIComponent(location.origin);
+const QUIET = /[?&]mute/.test(location.search);   // testing switch: open the site with ?mute and the song stays silent
+const YT = 'https://www.youtube-nocookie.com', YT_SRC = YT + '/embed/dQw4w9WgXcQ?' + (QUIET ? 'mute=1&' : '') + 'rel=0&playsinline=1&enablejsapi=1&controls=1&modestbranding=1&start=85&cc_load_policy=1&cc_lang_pref=en&hl=en&origin=' + encodeURIComponent(location.origin);
 let party = false, tvFrame = null, tvMuted = true, tvState = -1; const tunes = mk('div', { id: 'tunes', hidden: true });
 tunes.innerHTML = '<button type="button" aria-label="Stop the song">×</button><div class="slot"></div><p>Never Gonna Give You Up, Rick Astley (official video, via YouTube)</p>'; document.body.append(tunes);
 const partyBtn = $('#party');
+const gpill = $('#gpill');
 const TV_LINES = ['Never Gonna Give You Up,', '<em>never gonna let your deadline down</em>']; let capT = 0, capLast = 0;
 const tvCap = mk('div', { id: 'tvcap', hidden: true }); document.body.append(tvCap);
 // gift box beside the TV: "Click for reward". The click is the tap the browser needs to start the song with sound (reloading the player inside the tap is what makes it start)
@@ -550,7 +552,7 @@ const gift = mk('button', { id: 'gift', type: 'button', hidden: true, ariaLabel:
 // Phones only start a video when the tap lands INSIDE the player, so the (invisible) player sits on top of the gift box and the tap goes straight to it.
 // This handler covers taps that hit the box outside the player, the button and the clicks around the TV: it commands the player and opens the box at once.
 function revealGift() { if (giftUsed) return; giftUsed = true; gift.classList.add('open'); partyLabel(); setTimeout(() => gift.classList.remove('open'), 900); }
-gift.addEventListener('click', () => { if (!tvFrame) return; tvMuted = false; ytCmd(tvFrame, 'unMute'); ytCmd(tvFrame, 'playVideo'); revealGift(); });
+gift.addEventListener('click', () => { if (!tvFrame) return; tvMuted = false; if (!QUIET) ytCmd(tvFrame, 'unMute'); ytCmd(tvFrame, 'playVideo'); revealGift(); });
 
 function partyLabel() { partyBtn.textContent = tvFrame ? (tvState === 1 ? (tvMuted ? 'Turn the sound on' : 'Pause') : 'Play') : party ? 'Stop the music' : 'Make him dance'; partyBtn.setAttribute('aria-pressed', party); }
 const ytCmd = (f, func) => f?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), YT);
@@ -579,12 +581,13 @@ partyBtn.addEventListener('click', () => {
 });
 tunes.querySelector('button').addEventListener('click', stopParty);
 // pin the iframe onto the 3D monitor: map its rectangle to the screen quad (perspective included)
-const tvCorners = [[-.72, .54], [.72, .54], [.72, -.54], [-.72, -.54]], tvV = new THREE.Vector3();
+const tvCorners = [[-.72, .405], [.72, .405], [.72, -.405], [-.72, -.405]], tvV = new THREE.Vector3();
 function placeTv() {
+  gpill.classList.toggle('on', IDS[sectionIndex()] === 'contact' && scrollY > document.documentElement.scrollHeight - innerHeight * 1.7);   // the game pill only shows down in the footer scene, never over the form
   if (!tvFrame) { tvCap.hidden = true; gift.hidden = true; return; } const late = cam.aspect > .95 || scrollY > document.documentElement.scrollHeight - innerHeight * 1.5;   // phones: the gift only shows once you scroll past the form, so it never covers it
   const ok = desk.visible && late && Math.abs(cam.position.z - (Z.end + 5)) < 1.6; tvFrame.style.visibility = ok ? 'visible' : 'hidden'; tvFrame.style.opacity = giftUsed ? 1 : .01; tvCap.hidden = !ok || !giftUsed; gift.hidden = !(ok && !giftUsed && (tvState !== 1 || tvMuted)) && !gift.classList.contains('open'); if (!ok) return;
   const P = tvCorners.map(([x, y]) => { tvV.set(x * .995, y * .995, 0); deskScreen.localToWorld(tvV); tvV.project(cam); return [(tvV.x + 1) / 2 * innerWidth, (1 - tvV.y) / 2 * innerHeight]; });
-  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = P, W = 480, H = 360, dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3, den = dx1 * dy2 - dx2 * dy1;
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = P, W = 480, H = 270, dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3, den = dx1 * dy2 - dx2 * dy1;
   const g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den, a = x1 - x0 + g * x1, b = x3 - x0 + h * x3, d = y1 - y0 + g * y1, e = y3 - y0 + h * y3;
   // one line at a time, like lyrics, only while the video is playing; anchored to the TV's right edge so it stays clear of Spider-Man
   const nowS = performance.now() / 1000; if (party) capT += Math.min(.1, nowS - capLast); capLast = nowS;
@@ -592,7 +595,8 @@ function placeTv() {
   if (tvCap.dataset.l !== String(line)) { tvCap.dataset.l = line; tvCap.innerHTML = TV_LINES[line]; }
   tvCap.classList.toggle('on', party && loc > .2 && loc < 2.4);
   tvCap.style.transform = `translate(${Math.max(x0, x1) + 6}px,${Math.min(y0, y1) - 12}px) translate(-100%,-100%)`;
-  tvFrame.style.transform = `matrix3d(${a / W},${d / W},0,${g / W},${b / H},${e / H},0,${h / H},0,0,1,0,${x0},${y0},0,1)`;
+  if (!giftUsed) { const rs = [...gift.querySelectorAll('.g-art,b')].map((e) => e.getBoundingClientRect()), L = Math.min(...rs.map((r) => r.left)), T = Math.min(...rs.map((r) => r.top)), R = Math.max(...rs.map((r) => r.right)), B = Math.max(...rs.map((r) => r.bottom)); tvFrame.style.transform = `translate(${L}px,${T}px) scale(${(R - L) / W},${(B - T) / H})`; }
+  else tvFrame.style.transform = `matrix3d(${a / W},${d / W},0,${g / W},${b / H},${e / H},0,${h / H},0,0,1,0,${x0},${y0},0,1)`;
   gift.style.setProperty('--k', (Math.hypot(x1 - x0, y1 - y0) * 1.05 / 68).toFixed(3));   // the box is drawn 68px wide; scale it to cover the TV
   gift.style.transform = `translate(${(x0 + x1 + x2 + x3) / 4}px,${Math.max(y2, y3) + 34}px) translate(-50%,-100%)`;
 }
